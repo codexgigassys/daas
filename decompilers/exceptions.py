@@ -3,6 +3,7 @@
 
 class CorruptAPKException(Exception):
     """Raised when an APK file is detected as corrupt and cannot be processed."""
+
     pass
 
 

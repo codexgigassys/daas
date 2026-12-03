@@ -21,22 +21,26 @@ class ResultQuerySet(models.QuerySet):
         return self.filter(status=ResultStatus.TIMED_OUT.value)
 
     def max_elapsed_time(self) -> int:
-        max_elapsed_time = self.decompiled().aggregate(Max('elapsed_time'))['elapsed_time__max']
+        max_elapsed_time = self.decompiled().aggregate(Max("elapsed_time"))[
+            "elapsed_time__max"
+        ]
         return max_elapsed_time if max_elapsed_time is not None else 0
 
 
 class Result(models.Model):
     class Meta:
-        permissions = (('update_statistics_permission', 'Update Statistics'),)
+        permissions = (("update_statistics_permission", "Update Statistics"),)
 
     timeout = models.SmallIntegerField(default=None, blank=True, null=True)
     elapsed_time = models.PositiveSmallIntegerField(default=None, blank=True, null=True)
     exit_status = models.SmallIntegerField(default=None, blank=True, null=True)
-    status = models.PositiveSmallIntegerField(db_index=True)  # fixme: use choices along with charfield
+    status = models.PositiveSmallIntegerField(
+        db_index=True
+    )  # fixme: use choices along with charfield
     output = models.CharField(max_length=10100)
     result_storage_id = models.CharField(max_length=30, null=True, blank=True)
     decompiler = models.CharField(max_length=100)
-    sample = models.ForeignKey('Sample', on_delete=models.CASCADE)
+    sample = models.ForeignKey("Sample", on_delete=models.CASCADE)
     processed_on = models.DateTimeField(auto_now_add=True)
     version = models.SmallIntegerField(default=0)
     extension = models.CharField(max_length=15)
@@ -46,8 +50,11 @@ class Result(models.Model):
     def save(self, *args, **kwargs) -> None:
         # In some strange cases the output was extremely long and higher the limit.
         if len(self.output) > 10100:
-            logging.debug('Truncating decompiler output. It is too long.')
-            self.output = self.output[:10000] + '\n\n[[[ Output truncated (more than 10000 characters) ]]]'
+            logging.debug("Truncating decompiler output. It is too long.")
+            self.output = (
+                self.output[:10000]
+                + "\n\n[[[ Output truncated (more than 10000 characters) ]]]"
+            )
         super().save(*args, **kwargs)
 
     @property
@@ -77,7 +84,7 @@ class Result(models.Model):
     @property
     def compressed_source_code(self) -> bytes:
         if self.result_storage_id is None:
-            return b''
+            return b""
         return GridFSStorage().get_file(self.result_storage_id)
 
     def delete_source_code_file(self) -> None:

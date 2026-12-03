@@ -11,47 +11,46 @@ from drf_yasg import openapi
 
 
 @swagger_auto_schema(
-    method='post',
-    operation_id='login',
+    method="post",
+    operation_id="login",
     security=[],
     request_body=openapi.Schema(
         type=openapi.TYPE_OBJECT,
         properties={
-            'username': openapi.Schema(type=openapi.TYPE_STRING),
-            'password': openapi.Schema(type=openapi.TYPE_STRING)
+            "username": openapi.Schema(type=openapi.TYPE_STRING),
+            "password": openapi.Schema(type=openapi.TYPE_STRING),
         },
-        required=['username', 'password']
+        required=["username", "password"],
     ),
     responses={
         status.HTTP_202_ACCEPTED: openapi.Response(
-            description='Request accepted. Files will be reprocessed soon.',
+            description="Request accepted. Files will be reprocessed soon.",
             schema=openapi.Schema(
                 type=openapi.TYPE_OBJECT,
-                properties={
-                    'token': openapi.Schema(type=openapi.TYPE_STRING)
-                }
-            )
+                properties={"token": openapi.Schema(type=openapi.TYPE_STRING)},
+            ),
         ),
         status.HTTP_400_BAD_REQUEST: openapi.Response(
-            description='Missing username or password.',
+            description="Missing username or password.",
         ),
-        status.HTTP_404_NOT_FOUND: openapi.Response(
-            description='Invalid credentials.'
-        )
-    }
+        status.HTTP_404_NOT_FOUND: openapi.Response(description="Invalid credentials."),
+    },
 )
 @csrf_exempt
 @api_view(["POST"])
 @permission_classes((AllowAny,))
 def get_token_view(request: Request) -> Response:
-    username = request.POST.get('username')
-    password = request.POST.get('password')
+    username = request.POST.get("username")
+    password = request.POST.get("password")
     if username is None or password is None:
-        return Response({'message': 'Please provide both username and password'},
-                        status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"message": "Please provide both username and password"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
     user = authenticate(username=username, password=password)
     if not user:
-        return Response({'message': 'Invalid Credentials'},
-                        status=status.HTTP_404_NOT_FOUND)
+        return Response(
+            {"message": "Invalid Credentials"}, status=status.HTTP_404_NOT_FOUND
+        )
     token, _ = Token.objects.get_or_create(user=user)
-    return Response({'token': token.key}, status=status.HTTP_200_OK)
+    return Response({"token": token.key}, status=status.HTTP_200_OK)

@@ -13,6 +13,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.http import HttpResponse
 from django.urls import path
@@ -36,7 +37,7 @@ handler404 = custom_page_not_found
 schema_view = get_schema_view(
     openapi.Info(
         title="DaaS API",
-        default_version='v1',
+        default_version="v1",
         description="DaaS API Documentation.",
         contact=openapi.Contact(email="lucesposito@deloitte.com"),
         license=openapi.License(name="GNU GPL v3"),
@@ -46,13 +47,13 @@ schema_view = get_schema_view(
 )
 
 
-favicon_view = RedirectView.as_view(url='/static/favicon.ico', permanent=True)
+favicon_view = RedirectView.as_view(url="/static/favicon.ico", permanent=True)
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('accounts/', include('django.contrib.auth.urls')),
-    re_path(r'^favicon\.ico$', favicon_view),
-    path('', include('daas_app.urls')),
-    path('docs/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    path("admin/", admin.site.urls),
+    path("accounts/", include("django.contrib.auth.urls")),
+    re_path(r"^favicon\.ico$", favicon_view),
+    path("", include("daas_app.urls")),
+    path("docs/", schema_view.with_ui("redoc", cache_timeout=0), name="schema-redoc"),
 ]
 urlpatterns += patterns()

@@ -9,8 +9,14 @@ from ....utils.status import SampleStatus
 
 class DecompilationRatioTestCaseMixin(metaclass=ABCMeta):
     @classmethod
-    def postSetUpClass(cls, zipped_samples_path: str, timeout_per_sample: int, decompiled_samples: int,
-                       failed_samples: int, zip_password: str = '') -> None:
+    def postSetUpClass(
+        cls,
+        zipped_samples_path: str,
+        timeout_per_sample: int,
+        decompiled_samples: int,
+        failed_samples: int,
+        zip_password: str = "",
+    ) -> None:
         cls.response = cls.upload_file(zipped_samples_path, zip_password=zip_password)
 
         # Expected results for tests
@@ -20,7 +26,10 @@ class DecompilationRatioTestCaseMixin(metaclass=ABCMeta):
 
         # Wait until all samples are created
         while Sample.objects.count() < cls.total_samples:
-            logging.info('Waiting for sample creation (%s/%s)' % (Sample.objects.count(), cls.total_samples))
+            logging.info(
+                "Waiting for sample creation (%s/%s)"
+                % (Sample.objects.count(), cls.total_samples)
+            )
             time.sleep(5)
 
         # Wait until all samples are decompiled
@@ -29,18 +38,26 @@ class DecompilationRatioTestCaseMixin(metaclass=ABCMeta):
             retries = 0
             while not sample.finished() and sample.status != SampleStatus.INVALID:
                 if retries % 10 == 0:
-                    logging.info(f'Sample {sample} status is {sample.status}. Sleeping...')
+                    logging.info(
+                        f"Sample {sample} status is {sample.status}. Sleeping..."
+                    )
                 time.sleep(1)
                 retries += 1
                 if retries > timeout_per_sample:
-                    assert False, f'Limit of {timeout_per_sample} seconds exceeded for sample: {sample})'
-            logging.info(f'Finished processing sample: {sample}! Status: {sample.status}')
+                    assert (
+                        False
+                    ), f"Limit of {timeout_per_sample} seconds exceeded for sample: {sample})"
+            logging.info(
+                f"Finished processing sample: {sample}! Status: {sample.status}"
+            )
             if sample.status == SampleStatus.INVALID:
-                logging.warning(f'Sample {sample=} has invalid status. Debug information: {sample._task_status=}, {sample._result_status=}')
+                logging.warning(
+                    f"Sample {sample=} has invalid status. Debug information: {sample._task_status=}, {sample._result_status=}"
+                )
 
     @classmethod
     @abstractmethod
-    def upload_file(cls, file_path: str, zip_password: str = '') -> HttpResponse:
+    def upload_file(cls, file_path: str, zip_password: str = "") -> HttpResponse:
         pass
 
     def test_samples_created_correctly(self):

@@ -7,20 +7,26 @@ from ..utils.task_manager import TaskManager
 
 class Task(models.Model):
     class Meta:
-        permissions = (('cancel_task_permission', 'Cancel Task'),)
+        permissions = (("cancel_task_permission", "Cancel Task"),)
 
     task_id = models.CharField(max_length=100)
     _status = models.IntegerField(default=TaskStatus.QUEUED.value)
     created_on = models.DateTimeField(auto_now_add=True)
-    sample = models.ForeignKey(
-        'Sample', on_delete=models.CASCADE)
+    sample = models.ForeignKey("Sample", on_delete=models.CASCADE)
 
     def __str__(self):
-        return "<Task: task_id=%s, _status=%s, created_on=%s, sample=%s" % (self.task_id, TaskStatus(self._status).name, self.created_on, self.sample)
+        return "<Task: task_id=%s, _status=%s, created_on=%s, sample=%s" % (
+            self.task_id,
+            TaskStatus(self._status).name,
+            self.created_on,
+            self.sample,
+        )
 
     def _set_status(self, new_status: TaskStatus) -> None:
-        logging.debug('Redis task %s changing status: %s -> %s' %
-                      (self.task_id, self._status, new_status))
+        logging.debug(
+            "Redis task %s changing status: %s -> %s"
+            % (self.task_id, self._status, new_status)
+        )
         self._status = new_status.value
         self.save()
 
@@ -42,7 +48,11 @@ class Task(models.Model):
         return self._status
 
     def _finished(self) -> bool:
-        return self._status in [TaskStatus.DONE.value, TaskStatus.FAILED.value, TaskStatus.CANCELLED.value]
+        return self._status in [
+            TaskStatus.DONE.value,
+            TaskStatus.FAILED.value,
+            TaskStatus.CANCELLED.value,
+        ]
 
     def finished(self) -> bool:
         self.update_status()

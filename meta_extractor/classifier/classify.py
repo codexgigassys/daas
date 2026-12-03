@@ -9,5 +9,5 @@ def get_identifier_of_file(sample_content: bytes) -> str:
         if classifier.match(sample_content):
             sample_identifier = classifier.file_type
             break
-    logging.info(f'File type detected: {sample_identifier}')
+    logging.info(f"File type detected: {sample_identifier}")
     return sample_identifier

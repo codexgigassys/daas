@@ -6,33 +6,35 @@ from django.conf import settings
 
 
 class Configuration:
-    """ wrapper of configuration dictionary"""
+    """wrapper of configuration dictionary"""
 
     def __init__(self, dictionary: dict) -> None:
         self.dictionary = dictionary
 
     def _increase_timeout_on_testing(self) -> None:
-        self.dictionary['timeout'] = self.dictionary['timeout'] * settings.DECOMPILER_TIMEOUT_MULTIPLIER
+        self.dictionary["timeout"] = (
+            self.dictionary["timeout"] * settings.DECOMPILER_TIMEOUT_MULTIPLIER
+        )
 
     @property
     def identifier(self) -> str:
-        return self.dictionary['identifier']
+        return self.dictionary["identifier"]
 
     @property
     def sample_type(self) -> str:
-        return self.dictionary['sample_type']
+        return self.dictionary["sample_type"]
 
     @property
     def queue_name(self) -> str:
-        return '%s_queue' % self.identifier
+        return "%s_queue" % self.identifier
 
     @property
     def timeout(self) -> int:
-        return self.dictionary['timeout']
+        return self.dictionary["timeout"]
 
     @property
     def version(self) -> int:
-        return self.dictionary.get('version', 0)
+        return self.dictionary.get("version", 0)
 
     def is_valid_for_sample(self, sample) -> bool:
         return self.identifier == sample.file_type
@@ -58,8 +60,8 @@ class ConfigurationManager(metaclass=Singleton):
         return self.configurations.get(identifier, None)
 
     def get_config_for_sample(self, sample) -> Configuration:
-        """ returns the configuration object of the first configuration whose filter
-            matches the given if possible, otherwise returns None """
+        """returns the configuration object of the first configuration whose filter
+        matches the given if possible, otherwise returns None"""
         for configuration in self.get_configurations():
             if configuration.is_valid_for_sample(sample):
                 return configuration

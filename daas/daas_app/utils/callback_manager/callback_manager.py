@@ -30,8 +30,7 @@ class CallbackManager(metaclass=ThreadSafeSingleton):
 
     def _call(self, sample_sha1: str, callback_url: SupportsBytes) -> None:
         # requests.post(callback_url, SampleSerializer(Sample.objects.get(sha1=sample_sha1)).data)
-        sample_to_send = SampleSerializer(
-            Sample.objects.get(sha1=sample_sha1)).data
+        sample_to_send = SampleSerializer(Sample.objects.get(sha1=sample_sha1)).data
 
         # Find a better way to retrieve decompiled status.
         # status = sample_to_send['result']['status']
@@ -41,7 +40,7 @@ class CallbackManager(metaclass=ThreadSafeSingleton):
         try:
             requests.post(callback_url, sample_to_send)
         except requests.exceptions.BaseHTTPError as exception:
-            logging.error(f'Error calling {callback_url=} for {sample_sha1=}.')
+            logging.error(f"Error calling {callback_url=} for {sample_sha1=}.")
             logging.exception(exception)
 
     """ test methods: """

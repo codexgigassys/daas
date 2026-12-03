@@ -12,7 +12,7 @@ class IntegerRangeCounter:
 
     @property
     def caption(self) -> str:
-        return f'{self._minimum} - {self._maximum}'
+        return f"{self._minimum} - {self._maximum}"
 
 
 class DateCounter(IntegerRangeCounter):
@@ -21,10 +21,10 @@ class DateCounter(IntegerRangeCounter):
         self.count = 0
 
     def value_in_range(self, iso_formatted_date: bytes) -> bool:
-        return bytes(self._iso_formatted_date.encode('utf-8')) == iso_formatted_date
+        return bytes(self._iso_formatted_date.encode("utf-8")) == iso_formatted_date
 
     @property
     def caption(self) -> str:
-        """ To maintain polymorphism across this class and Range class
-            without losing expresiveness within the class. """
+        """To maintain polymorphism across this class and Range class
+        without losing expresiveness within the class."""
         return self._iso_formatted_date

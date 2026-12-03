@@ -15,7 +15,7 @@ class DjangoServerConfiguration(metaclass=ThreadSafeSingleton):
 
     @property
     def renewed_testing_port(self) -> int:
-        """ Return a new port to not try to used an already used port. """
+        """Return a new port to not try to used an already used port."""
         while not self._testing_port_is_available():
             self.testing_port += 1
         self.testing_port += 1  # to not use the same port again
@@ -23,7 +23,7 @@ class DjangoServerConfiguration(metaclass=ThreadSafeSingleton):
         return testing_port
 
     def _testing_port_is_available(self) -> bool:
-        """ Returns whether a port is available or not. """
+        """Returns whether a port is available or not."""
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
             try:
                 sock.bind(("0.0.0.0", self.testing_port))
@@ -35,10 +35,10 @@ class DjangoServerConfiguration(metaclass=ThreadSafeSingleton):
 
     @property
     def port(self) -> int:
-        """ Returns the default port. If running tests, returns the first available port starting from the
-            default test port defined on settings.py. """
-        return self.testing_port if ('test' in sys.argv) else settings.DEFAULT_PORT
+        """Returns the default port. If running tests, returns the first available port starting from the
+        default test port defined on settings.py."""
+        return self.testing_port if ("test" in sys.argv) else settings.DEFAULT_PORT
 
     @property
     def base_url(self) -> str:
-        return f'{self.ip}:{self.port}'
+        return f"{self.ip}:{self.port}"

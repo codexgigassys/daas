@@ -6,13 +6,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('daas_app', '0003_remove_sample__data'),
+        ("daas_app", "0003_remove_sample__data"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='result',
-            name='seaweed_result_id',
+            model_name="result",
+            name="seaweed_result_id",
             field=models.CharField(blank=True, max_length=20, null=True),
         ),
     ]

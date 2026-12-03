@@ -16,33 +16,38 @@ from ....models import Sample
 
 class CreateSampleView(SampleSubmitMixin, APIView):
     @swagger_auto_schema(
-        operation_id='create_sample',
+        operation_id="create_sample",
         request_body=openapi.Schema(
             type=openapi.TYPE_OBJECT,
             properties={
-                'sample': openapi.Schema(type=openapi.TYPE_OBJECT,
-                                         description='Serializable sample metadata.'),  # FIXME document it better
-                'force_reprocess': openapi.Schema(type=openapi.TYPE_BOOLEAN,
-                                                  description='To reprocess the file regardless the decompiler version, if it was already processed.',
-                                                  default=False),
-                'callback': openapi.Schema(type=openapi.TYPE_STRING,
-                                           description='Callback URL.')
-            }
+                "sample": openapi.Schema(
+                    type=openapi.TYPE_OBJECT,
+                    description="Serializable sample metadata.",
+                ),  # FIXME document it better
+                "force_reprocess": openapi.Schema(
+                    type=openapi.TYPE_BOOLEAN,
+                    description="To reprocess the file regardless the decompiler version, if it was already processed.",
+                    default=False,
+                ),
+                "callback": openapi.Schema(
+                    type=openapi.TYPE_STRING, description="Callback URL."
+                ),
+            },
         ),
         responses={
             status.HTTP_400_BAD_REQUEST: openapi.Response(
-                description='Missing file parameter or invalid file_url (if not omitted).',
+                description="Missing file parameter or invalid file_url (if not omitted).",
             ),
             status.HTTP_202_ACCEPTED: openapi.Response(
-                description='File uploaded successfully.',
-            )
-        }
+                description="File uploaded successfully.",
+            ),
+        },
     )
     def post(self, request: Request) -> Response:
-        logging.debug(f'{request.data=}')
-        force_reprocess = request.data.get('force_reprocess', False)
-        callback = request.data.get('callback')
-        sample_data = request.data.get('sample')
+        logging.debug(f"{request.data=}")
+        force_reprocess = request.data.get("force_reprocess", False)
+        callback = request.data.get("callback")
+        sample_data = request.data.get("sample")
         # Sample creation if not exists, serialization, signals to save in statistics redis db
         samples = self._get_and_create_samples(sample_data)
 
@@ -50,7 +55,9 @@ class CreateSampleView(SampleSubmitMixin, APIView):
 
         self._add_callbacks(samples, callback)
 
-        return Response(status=status.HTTP_201_CREATED, data={'non_zip_samples': len(samples)})
+        return Response(
+            status=status.HTTP_201_CREATED, data={"non_zip_samples": len(samples)}
+        )
 
     def _add_callbacks(self, samples: List[Sample], callback: SupportsBytes):
         for sample in samples:
@@ -60,12 +67,14 @@ class CreateSampleView(SampleSubmitMixin, APIView):
         # No sample to serialize (either sample not found by meta_extractor or subfiles of an empty zip)
         if not sample_data:
             samples = []
-        elif sample_data['file_type'] == 'zip':  # Zip sample
-            samples = [self._get_and_create_samples(
-                subfile) for subfile in sample_data['subfiles']]
+        elif sample_data["file_type"] == "zip":  # Zip sample
+            samples = [
+                self._get_and_create_samples(subfile)
+                for subfile in sample_data["subfiles"]
+            ]
         else:  # Non-zip sample
             # sample already exists
-            if sample := self._get_sample(sample_data['sha1']):
+            if sample := self._get_sample(sample_data["sha1"]):
                 samples = [sample]
             else:  # sample does not exist. Serialize and save it.
                 sample_serializer = SampleSerializer(data=sample_data)
@@ -75,5 +84,6 @@ class CreateSampleView(SampleSubmitMixin, APIView):
                 else:
                     samples = []
                     logging.info(
-                        f'Create sample: serializer is not valid: {sample_serializer.data=}')
+                        f"Create sample: serializer is not valid: {sample_serializer.data=}"
+                    )
         return list(set(recursive_flatten(samples)))

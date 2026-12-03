@@ -1,7 +1,12 @@
 import hashlib
 import time
 from ...test_utils.test_cases.generic import NonTransactionalLiveServerTestCase
-from ...test_utils.resource_directories import CSHARP_SAMPLE, FLASH_SAMPLE_01, FLASH_SAMPLE_02, TEXT_SAMPLE
+from ...test_utils.resource_directories import (
+    CSHARP_SAMPLE,
+    FLASH_SAMPLE_01,
+    FLASH_SAMPLE_02,
+    TEXT_SAMPLE,
+)
 from ....models import Sample
 
 
@@ -16,9 +21,13 @@ class TestDownloadView(NonTransactionalLiveServerTestCase):
 
     @classmethod
     def download_file(cls, sample):
-        sha1 = hashlib.sha1(open(TEXT_SAMPLE, 'rb').read()).digest()
+        sha1 = hashlib.sha1(open(TEXT_SAMPLE, "rb").read()).digest()
         cls._log_in()
-        response = cls.client.get('/internal/api/download_sample/%s' % sample.id, follow=True)
-        assert response.status_code == 200, f'status code should be 200, but it is {response.status_code}'
+        response = cls.client.get(
+            "/internal/api/download_sample/%s" % sample.id, follow=True
+        )
+        assert (
+            response.status_code == 200
+        ), f"status code should be 200, but it is {response.status_code}"
 
         return response
