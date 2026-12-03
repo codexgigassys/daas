@@ -7,8 +7,8 @@ if ! command -v jq >/dev/null 2>&1; then
   echo "linter.sh: jq is not installed on the host (PATH)." >&2
   exit 1
 fi
-if ! command -v pycodestyle >/dev/null 2>&1; then
-  echo "linter.sh: pycodestyle is not installed on the host (PATH)." >&2
+if ! command -v black >/dev/null 2>&1; then
+  echo "linter.sh: black is not installed on the host (PATH)." >&2
   exit 1
 fi
 
@@ -38,4 +38,4 @@ if [ ! -f "$file_path" ]; then
   exit 0
 fi
 
-exec pycodestyle --max-line-length=34000 --ignore=E402 "$file_path"
+exec black --check --diff --quiet "$file_path"
