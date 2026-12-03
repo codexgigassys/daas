@@ -12,31 +12,35 @@ from ...serializers import SampleSerializer
 
 class GetResultAPIView(APIView):
     @swagger_auto_schema(
-        operation_id='get_result',
+        operation_id="get_result",
         manual_parameters=[
             openapi.Parameter(
-                name='hash', in_=openapi.IN_PATH,
+                name="hash",
+                in_=openapi.IN_PATH,
                 type=openapi.TYPE_STRING,
                 description="Hash. May be either MD5, SHA1 or SHA2.",
-                required=True
+                required=True,
             ),
         ],
         responses={
             status.HTTP_200_OK: openapi.Response(
-                description='Sample found.',
-                schema=SampleSerializer()
+                description="Sample found.", schema=SampleSerializer()
             ),
             status.HTTP_404_NOT_FOUND: openapi.Response(
-                description='There are no samples with the given hash.',
-            )
-        }
+                description="There are no samples with the given hash.",
+            ),
+        },
     )
     def get(self, request: Request) -> Response:
-        hashes = request.data.getlist('hashes', [])
+        hashes = request.data.getlist("hashes", [])
         samples = Sample.objects.with_hash_in(hashes)
-        force_reprocess = bool(request.data.get('force_reprocess', False))
-        callback = request.data.get('callback', None)
+        force_reprocess = bool(request.data.get("force_reprocess", False))
+        callback = request.data.get("callback", None)
 
-        submitted_samples = self.reprocess(samples=samples, force_reprocess=force_reprocess, callback=callback)
+        submitted_samples = self.reprocess(
+            samples=samples, force_reprocess=force_reprocess, callback=callback
+        )
 
-        return Response({'submitted_samples': submitted_samples}, status.HTTP_202_ACCEPTED)
+        return Response(
+            {"submitted_samples": submitted_samples}, status.HTTP_202_ACCEPTED
+        )

@@ -41,11 +41,13 @@ def get_gridfs_file_count() -> int:
         mongo_user = os.environ.get("MONGO_USER", "")
         mongo_password = os.environ.get("MONGO_PASSWORD", "")
         if mongo_user and mongo_password:
-            client_kwargs.update({
-                "username": mongo_user,
-                "password": mongo_password,
-                "authSource": os.environ.get("MONGO_AUTH_SOURCE", "admin"),
-            })
+            client_kwargs.update(
+                {
+                    "username": mongo_user,
+                    "password": mongo_password,
+                    "authSource": os.environ.get("MONGO_AUTH_SOURCE", "admin"),
+                }
+            )
         client = MongoClient(**client_kwargs)
     db = client[os.environ.get("MONGO_DB", "daas_files")]
     count = db["fs.files"].count_documents({})
@@ -55,7 +57,9 @@ def get_gridfs_file_count() -> int:
 
 class GridFSStorageLeakIntegrationTest:
     def __init__(self, base_url: Optional[str] = None):
-        self.base_url = (base_url or os.environ.get("DAASTEST_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
+        self.base_url = (
+            base_url or os.environ.get("DAASTEST_BASE_URL", DEFAULT_BASE_URL)
+        ).rstrip("/")
         self.session = requests.Session()
 
     def upload_file(self, file_path: str) -> Optional[tuple[str, bool]]:
@@ -75,21 +79,29 @@ class GridFSStorageLeakIntegrationTest:
             )
         }
         data = {"sha1": sha1_hash}
-        response = self.session.post(f"{self.base_url}/api/upload/", files=files, data=data)
+        response = self.session.post(
+            f"{self.base_url}/api/upload/", files=files, data=data
+        )
         if response.status_code == 202:
             return (sha1_hash, False)
         if response.status_code == 400:
-            check = self.session.get(f"{self.base_url}/api/get_sample_from_hash/{sha1_hash}")
+            check = self.session.get(
+                f"{self.base_url}/api/get_sample_from_hash/{sha1_hash}"
+            )
             if check.status_code == 200:
                 return (sha1_hash, True)
         return None
 
-    def wait_for_processing(self, sha1_hash: str, max_wait_time: int = 300, poll_interval: int = 5) -> bool:
+    def wait_for_processing(
+        self, sha1_hash: str, max_wait_time: int = 300, poll_interval: int = 5
+    ) -> bool:
         start_time = time.time()
         terminal_statuses = {"DONE", "FAILED", "TIMED_OUT", "CANCELLED"}
 
         while time.time() - start_time < max_wait_time:
-            response = self.session.get(f"{self.base_url}/api/get_sample_from_hash/{sha1_hash}")
+            response = self.session.get(
+                f"{self.base_url}/api/get_sample_from_hash/{sha1_hash}"
+            )
             if response.status_code == 200:
                 data = response.json()
                 if data.get("status", "UNKNOWN") in terminal_statuses:
@@ -124,7 +136,9 @@ class GridFSStorageLeakIntegrationTest:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        print("Usage: python3 tests/test_seaweed_storage_leak_integration.py /path/to/sample.bin")
+        print(
+            "Usage: python3 tests/test_seaweed_storage_leak_integration.py /path/to/sample.bin"
+        )
         sys.exit(1)
 
     test = GridFSStorageLeakIntegrationTest()

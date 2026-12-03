@@ -3,7 +3,7 @@ from django.db import models
 
 
 class SampleAdapter:
-    """ Adapter to easily get information from a sample in the expected format. """
+    """Adapter to easily get information from a sample in the expected format."""
 
     def __init__(self, sample: models.Model) -> None:
         self._sample = sample
@@ -16,9 +16,9 @@ class SampleAdapter:
         return [self._get_field_and_value(field) for field in fields]
 
     def _get_field_and_value(self, field: str) -> Tuple[str, str]:
-        if not hasattr(self, f'_{field}'):
-            raise AttributeError(f'Field {field} not adapted.')
-        return field, eval(f'self._{field}')
+        if not hasattr(self, f"_{field}"):
+            raise AttributeError(f"Field {field} not adapted.")
+        return field, eval(f"self._{field}")
 
     @property
     def _uploaded_on(self) -> str:
@@ -26,7 +26,7 @@ class SampleAdapter:
 
     @property
     def _size(self) -> str:
-        """ returns size in kb """
+        """returns size in kb"""
         return str(int(self._sample.size / 1024))
 
     @property
@@ -39,5 +39,5 @@ class SampleAdapter:
 
     @property
     def _elapsed_time(self) -> str:
-        """ returns elapsed time in seconds. """
+        """returns elapsed time in seconds."""
         return str(self._sample.last_result.elapsed_time)

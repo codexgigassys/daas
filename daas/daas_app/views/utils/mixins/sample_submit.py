@@ -5,7 +5,9 @@ from ....models import Sample
 
 
 class SampleSubmitMixin:
-    def _submit_samples(self, samples: Iterable[Sample], force_reprocess: bool = False) -> int:
+    def _submit_samples(
+        self, samples: Iterable[Sample], force_reprocess: bool = False
+    ) -> int:
         submitted_samples = 0
         for sample in samples:
             if self._submit_sample(sample, force_reprocess):

@@ -7,8 +7,10 @@ class JavaTest(NonTransactionalLiveServerTestCase, DecompilationRatioTestCaseMix
     @classmethod
     def setUpClass(cls) -> None:
         super().setUpClass()
-        super().postSetUpClass(zipped_samples_path=JAVA_ZIPPED_PACK,
-                               timeout_per_sample=1200,
-                               decompiled_samples=84,
-                               failed_samples=0,
-                               zip_password='codex')
+        super().postSetUpClass(
+            zipped_samples_path=JAVA_ZIPPED_PACK,
+            timeout_per_sample=1200,
+            decompiled_samples=84,
+            failed_samples=0,
+            zip_password="codex",
+        )

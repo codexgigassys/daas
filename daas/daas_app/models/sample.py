@@ -17,12 +17,16 @@ from .task import Task
 
 class SampleQuerySet(models.QuerySet):
     def with_size_between(self, size_from: int, size_to: int) -> SampleQuerySet:
-        """ Returns all samples which size is in between [size_from, size_to) """
+        """Returns all samples which size is in between [size_from, size_to)"""
         return self.filter(size__gte=size_from, size__lt=size_to)
 
-    def with_elapsed_time_between(self, elapsed_time_from_: int, elapsed_time_to: int) -> SampleQuerySet:
-        return self.filter(result__elapsed_time__gte=elapsed_time_from_,
-                           result__elapsed_time__lte=elapsed_time_to)
+    def with_elapsed_time_between(
+        self, elapsed_time_from_: int, elapsed_time_to: int
+    ) -> SampleQuerySet:
+        return self.filter(
+            result__elapsed_time__gte=elapsed_time_from_,
+            result__elapsed_time__lte=elapsed_time_to,
+        )
 
     def failed(self) -> SampleQuerySet:
         return self.filter(result__status=ResultStatus.FAILED.value)
@@ -42,7 +46,9 @@ class SampleQuerySet(models.QuerySet):
     def with_file_type_in(self, file_types) -> SampleQuerySet:
         return self.filter(file_type__in=file_types)
 
-    def get_or_create(self, sha1: str, file_name: str, content: bytes, identifier: str) -> Tuple[bool, Sample]:
+    def get_or_create(
+        self, sha1: str, file_name: str, content: bytes, identifier: str
+    ) -> Tuple[bool, Sample]:
         already_exists = self.filter(sha1=sha1).exists()
         if already_exists:
             sample = self.get(sha1=sha1)
@@ -51,21 +57,23 @@ class SampleQuerySet(models.QuerySet):
         return already_exists, sample
 
     def with_hash_in(self, hashes: List[str]) -> SampleQuerySet:
-        md5s = self.__get_hashes_of_type(hashes, 'md5')
-        sha1s = self.__get_hashes_of_type(hashes, 'sha1')
-        sha2s = self.__get_hashes_of_type(hashes, 'sha2')
+        md5s = self.__get_hashes_of_type(hashes, "md5")
+        sha1s = self.__get_hashes_of_type(hashes, "sha1")
+        sha2s = self.__get_hashes_of_type(hashes, "sha2")
         return self.filter(Q(md5__in=md5s) | Q(sha1__in=sha1s) | Q(sha2__in=sha2s))
 
     def get_sample_with_hash(self, hash: str) -> Sample:
         query = Q()
-        query.children = [(self.__get_hash_type(hash), hash)]  # it's better to do this than an eval due to security reasons.
+        query.children = [
+            (self.__get_hash_type(hash), hash)
+        ]  # it's better to do this than an eval due to security reasons.
         return self.get(query)
 
     def __get_hashes_of_type(self, hashes: List[str], hash_type: str) -> List[str]:
         return [hash for hash in hashes if self.__get_hash_type(hash) == hash_type]
 
     def __get_hash_type(self, hash: str) -> str:
-        lengths_and_types = {32: 'md5', 40: 'sha1', 64: 'sha2'}
+        lengths_and_types = {32: "md5", 40: "sha1", 64: "sha2"}
         return lengths_and_types[len(hash)]
 
     def with_id_in(self, ids: List[int]) -> SampleQuerySet:
@@ -73,7 +81,13 @@ class SampleQuerySet(models.QuerySet):
 
     @property
     def __processed_with_old_decompiler_version_query(self):
-        query_parts = [(Q(result__version__lt=configuration.version) & Q(file_type=configuration.identifier)) for configuration in ConfigurationManager().get_configurations()]
+        query_parts = [
+            (
+                Q(result__version__lt=configuration.version)
+                & Q(file_type=configuration.identifier)
+            )
+            for configuration in ConfigurationManager().get_configurations()
+        ]
         return reduce(lambda q1, q2: q1 | q2, query_parts)
 
     def processed_with_old_decompiler_version(self):
@@ -85,11 +99,13 @@ class SampleQuerySet(models.QuerySet):
 
 class Sample(models.Model):
     class Meta:
-        ordering = ['-id']
-        permissions = (('download_sample_permission', 'Download Sample'),
-                       ('download_source_code_permission', 'Download Source Code'),
-                       ('upload_sample_permission', 'Upload Sample'),
-                       ('delete_sample_permission', 'Delete Sample'),)
+        ordering = ["-id"]
+        permissions = (
+            ("download_sample_permission", "Download Sample"),
+            ("download_source_code_permission", "Download Source Code"),
+            ("upload_sample_permission", "Upload Sample"),
+            ("delete_sample_permission", "Delete Sample"),
+        )
 
     # MD5 is weak, so it's better to not use unique=True here.
     md5 = models.CharField(max_length=32, unique=True)
@@ -105,7 +121,12 @@ class Sample(models.Model):
     objects = SampleQuerySet.as_manager()
 
     def __str__(self):
-        return "%s (type: %s, sha1: %s, id: %s)" % (self.file_name, self.file_type, self.sha1, self.id)
+        return "%s (type: %s, sha1: %s, id: %s)" % (
+            self.file_name,
+            self.file_type,
+            self.sha1,
+            self.id,
+        )
 
     def delete(self, *args, **kwargs):
         self.cancel_task()
@@ -116,18 +137,20 @@ class Sample(models.Model):
 
     @property
     def last_result(self) -> Result:
-        return Result.objects.filter(sample__id=self.id).order_by('-id').first()
+        return Result.objects.filter(sample__id=self.id).order_by("-id").first()
 
     @property
     def last_task(self) -> Task:
-        return Task.objects.filter(sample__id=self.id).order_by('-id').first()
+        return Task.objects.filter(sample__id=self.id).order_by("-id").first()
 
     @property
     def _result_status(self) -> int:
         # The refresh is to really known if this instance has a result or not,
         # because the result might be added minutes after this instance has been instantiated.
         self.refresh_from_db()
-        return self.last_result.status if self.has_result else ResultStatus.NO_RESULT.value
+        return (
+            self.last_result.status if self.has_result else ResultStatus.NO_RESULT.value
+        )
 
     @property
     def _task_status(self) -> int:
@@ -135,27 +158,64 @@ class Sample(models.Model):
 
     @property
     def status(self) -> SampleStatus:
-        """ Based on the status of both the task and the result, returns the status
-            of the sample.
-            To not write lot of lines with non-understandable tons of nested IFs statements,
-            this method explicitly states all cases on an organized matrix.
-            Note: When a worker is sending the result, task_status=PROCESSING and the result is being created.
-                  After the result creation finishes, there is a small timeframe until the task is marked as DONE.
-                  To avoid race conditions on those cases, the sample status will be the result status. """
+        """Based on the status of both the task and the result, returns the status
+        of the sample.
+        To not write lot of lines with non-understandable tons of nested IFs statements,
+        this method explicitly states all cases on an organized matrix.
+        Note: When a worker is sending the result, task_status=PROCESSING and the result is being created.
+              After the result creation finishes, there is a small timeframe until the task is marked as DONE.
+              To avoid race conditions on those cases, the sample status will be the result status.
+        """
         # TaskStatus, SampleStatus, ResultStatus
         # Result status:        SUCCESS              TIMED_OUT               FAILED              NO_RESULT            # Task status
-        combinations = [[SampleStatus.INVALID, SampleStatus.INVALID, SampleStatus.INVALID, SampleStatus.QUEUED],      # QUEUED
-                        [SampleStatus.INVALID, SampleStatus.INVALID, SampleStatus.INVALID, SampleStatus.CANCELLED],   # CANCELLED
-                        [SampleStatus.DONE, SampleStatus.TIMED_OUT, SampleStatus.FAILED, SampleStatus.PROCESSING],    # PROCESSING
-                        [SampleStatus.DONE, SampleStatus.TIMED_OUT, SampleStatus.FAILED, SampleStatus.INVALID],       # DONE
-                        [SampleStatus.FAILED, SampleStatus.FAILED, SampleStatus.FAILED, SampleStatus.FAILED],         # FAILED
-                        [SampleStatus.INVALID, SampleStatus.INVALID, SampleStatus.INVALID, SampleStatus.INVALID]]     # NO_TASK
+        combinations = [
+            [
+                SampleStatus.INVALID,
+                SampleStatus.INVALID,
+                SampleStatus.INVALID,
+                SampleStatus.QUEUED,
+            ],  # QUEUED
+            [
+                SampleStatus.INVALID,
+                SampleStatus.INVALID,
+                SampleStatus.INVALID,
+                SampleStatus.CANCELLED,
+            ],  # CANCELLED
+            [
+                SampleStatus.DONE,
+                SampleStatus.TIMED_OUT,
+                SampleStatus.FAILED,
+                SampleStatus.PROCESSING,
+            ],  # PROCESSING
+            [
+                SampleStatus.DONE,
+                SampleStatus.TIMED_OUT,
+                SampleStatus.FAILED,
+                SampleStatus.INVALID,
+            ],  # DONE
+            [
+                SampleStatus.FAILED,
+                SampleStatus.FAILED,
+                SampleStatus.FAILED,
+                SampleStatus.FAILED,
+            ],  # FAILED
+            [
+                SampleStatus.INVALID,
+                SampleStatus.INVALID,
+                SampleStatus.INVALID,
+                SampleStatus.INVALID,
+            ],
+        ]  # NO_TASK
         return combinations[self._task_status][self._result_status]
 
     @property
     def requires_processing(self) -> bool:
-        """ Returns True if the the sample was not processed or it was processed with an old decompiler. """
-        return not self.last_result.decompiled_with_latest_version if self.has_result else True
+        """Returns True if the the sample was not processed or it was processed with an old decompiler."""
+        return (
+            not self.last_result.decompiled_with_latest_version
+            if self.has_result
+            else True
+        )
 
     @property
     def source_code(self):
@@ -181,7 +241,12 @@ class Sample(models.Model):
         return self.status == SampleStatus.DONE
 
     def finished(self):
-        return self.status in [SampleStatus.DONE, SampleStatus.FAILED, SampleStatus.TIMED_OUT, SampleStatus.CANCELLED]
+        return self.status in [
+            SampleStatus.DONE,
+            SampleStatus.FAILED,
+            SampleStatus.TIMED_OUT,
+            SampleStatus.CANCELLED,
+        ]
 
     def unfinished(self):
         return not self.finished()

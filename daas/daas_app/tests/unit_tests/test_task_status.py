@@ -18,19 +18,21 @@ class JobStatusTestCase(NonTransactionalLiveServerTestCase):
         Task.objects.all().delete()
 
     def setUp(self) -> None:
-        """ Flush the DB, because we are using a non-transactional test case. """
+        """Flush the DB, because we are using a non-transactional test case."""
         super().setUp()
         self._wipe()
 
     def tearDown(self) -> None:
-        """ Flush the DB, because we are using a non-transactional test case. """
+        """Flush the DB, because we are using a non-transactional test case."""
         super().tearDown()
         self._wipe()
 
     def _get_last_task(self):
         return Task.objects.last()
 
-    def _upload_file_through_web_view_and_wait(self, sample_path: str, new_samples: int = 1) -> HttpResponse:
+    def _upload_file_through_web_view_and_wait(
+        self, sample_path: str, new_samples: int = 1
+    ) -> HttpResponse:
         response = super().upload_file_through_web_view(sample_path)
         self.assertEqual(response.status_code, 302)
         self.wait_sample_creation(new_samples)
@@ -59,8 +61,7 @@ class JobStatusTestCancelQueuedTask(JobStatusTestCase):
         self._upload_file_through_web_view_and_wait(CSHARP_SAMPLE)
         self._get_last_task().cancel()
         self.assertEqual(Task.objects.count(), 1)
-        self.assertEqual(self._get_last_task().status,
-                         TaskStatus.CANCELLED.value)
+        self.assertEqual(self._get_last_task().status, TaskStatus.CANCELLED.value)
 
 
 class JobStatusTestUnableToCancelProcessingTask(JobStatusTestCase):
@@ -75,11 +76,9 @@ class JobStatusTestUnableToCancelProcessingTask(JobStatusTestCase):
                 time.sleep(0.05)
             else:
                 break
-        self.assertEqual(self._get_last_task().status,
-                         TaskStatus.PROCESSING.value)
+        self.assertEqual(self._get_last_task().status, TaskStatus.PROCESSING.value)
         self._get_last_task().cancel()
-        self.assertEqual(self._get_last_task().status,
-                         TaskStatus.PROCESSING.value)
+        self.assertEqual(self._get_last_task().status, TaskStatus.PROCESSING.value)
         self.assertEqual(Task.objects.count(), 1)
         # self.wait_result_creation(1)
 
@@ -95,5 +94,5 @@ class JobStatusTestCancelFinishedTask(JobStatusTestCase):
 class JobStatusTestNoTaskCreatedForInvalidFile(JobStatusTestCase):
     def test_no_task_created_for_invalid_file(self):
         response = self._upload_file_through_web_view_and_wait(TEXT_SAMPLE, 0)
-        self.assertEqual(response.url, '/index')
+        self.assertEqual(response.url, "/index")
         self.assertEqual(Task.objects.count(), 0)

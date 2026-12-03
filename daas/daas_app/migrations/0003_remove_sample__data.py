@@ -6,12 +6,12 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('daas_app', '0002_auto_20250210_1506'),
+        ("daas_app", "0002_auto_20250210_1506"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='sample',
-            name='_data',
+            model_name="sample",
+            name="_data",
         ),
     ]

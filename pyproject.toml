@@ -1,0 +1,3 @@
+[tool.black]
+# Code runs on Python 3.13 in every container.
+target-version = ["py313"]

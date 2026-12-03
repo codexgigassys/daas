@@ -14,7 +14,7 @@ class AbstractStatisticsTestCase(APITestCase):
         TaskManager().disconnect()
         self.statistics_manager = StatisticsManager()
         self.statistics_manager._redis = StatisticsRedisMock()
-        self.today = datetime.datetime.now().date().isoformat().encode('utf-8')
+        self.today = datetime.datetime.now().date().isoformat().encode("utf-8")
         self.random_strings = set()
         # Also flush keys here in case there are keys in the db due to unexpected reasons
         # (tests aborted before teardown, for instance)
@@ -27,25 +27,56 @@ class AbstractStatisticsTestCase(APITestCase):
     def _create_sample(self, file_type: str, size: int) -> Sample:
         # Use the epoc as a hash, regardless the length of each kind of hash
         hash = str(datetime.datetime.now().timestamp())
-        return Sample.objects.create(file_name='', storage_file_id='507f1f77bcf86cd799439013', file_type=file_type,
-                                     md5=hash, sha1=hash, sha2=hash, size=size * 1024)
+        return Sample.objects.create(
+            file_name="",
+            storage_file_id="507f1f77bcf86cd799439013",
+            file_type=file_type,
+            md5=hash,
+            sha1=hash,
+            sha2=hash,
+            size=size * 1024,
+        )
 
-    def _create_samples_with_result(self, file_type: str, size: int, amount: int,
-                                    task_status: int, result_status: int, elapsed_time: int) -> None:
+    def _create_samples_with_result(
+        self,
+        file_type: str,
+        size: int,
+        amount: int,
+        task_status: int,
+        result_status: int,
+        elapsed_time: int,
+    ) -> None:
         for i in range(amount):
             sample = self._create_sample(file_type=file_type, size=size)
             Task.objects.create(sample=sample, task_id=str(i), _status=task_status)
-            Result.objects.create(elapsed_time=elapsed_time, status=result_status, decompiler='', sample=sample, output='')
+            Result.objects.create(
+                elapsed_time=elapsed_time,
+                status=result_status,
+                decompiler="",
+                sample=sample,
+                output="",
+            )
 
-    def _get_statistics_from_redis(self, file_type: str, field: str) -> Dict[bytes, bytes]:
+    def _get_statistics_from_redis(
+        self, file_type: str, field: str
+    ) -> Dict[bytes, bytes]:
         return self.statistics_manager._redis.get_statistics_for(file_type, field)
 
     def _get_value_from_redis(self, file_type: str) -> str:
         return self.statistics_manager._redis.get_count_for_file_type(file_type)
 
-    def _write_values_to_redis(self, file_type: str, field: str, value: str, increase: bool = True, times: int = 1) -> None:
+    def _write_values_to_redis(
+        self,
+        file_type: str,
+        field: str,
+        value: str,
+        increase: bool = True,
+        times: int = 1,
+    ) -> None:
         for _ in range(times):
-            self.statistics_manager._redis.register_field_and_value(file_type, field, value, increase=increase)
+            self.statistics_manager._redis.register_field_and_value(
+                file_type, field, value, increase=increase
+            )
 
     def _increase_count_for_file_type(self, file_type: str, times: int = 1) -> None:
         for _ in range(times):
@@ -55,4 +86,4 @@ class AbstractStatisticsTestCase(APITestCase):
         return (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
 
     def _captions_to_bytes(self, captions: List[str]) -> List[bytes]:
-        return [bytes(caption.encode('utf-8')) for caption in captions]
+        return [bytes(caption.encode("utf-8")) for caption in captions]

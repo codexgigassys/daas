@@ -8,10 +8,12 @@ from .utils.mixins import ReprocessMixin
 from ..models import Sample
 
 
-class ReprocessWebView(PermissionRequiredMixin, LoginRequiredMixin, ReprocessMixin, generic.View):
-    permission_required = 'daas_app.upload_sample_permission'
+class ReprocessWebView(
+    PermissionRequiredMixin, LoginRequiredMixin, ReprocessMixin, generic.View
+):
+    permission_required = "daas_app.upload_sample_permission"
 
     def get(self, request: HttpRequest, sample_id: int) -> HttpResponseRedirect:
         self.reprocess(Sample.objects.filter(id=sample_id))
 
-        return HttpResponseRedirect(reverse('index'))
+        return HttpResponseRedirect(reverse("index"))

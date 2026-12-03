@@ -15,95 +15,95 @@ import sys
 import logging
 from str_to_bool import str_to_bool
 
-PRODUCTION = str_to_bool(os.environ.get('DJANGO_PRODUCTION'))
+PRODUCTION = str_to_bool(os.environ.get("DJANGO_PRODUCTION"))
 REQUIRE_TOKEN_FOR_API = False
 # Build paths inside the project like this: os.path.join(BASE_DIR, ...)
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/2.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = not PRODUCTION
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'rest_framework',
-    'rest_framework.authtoken',
-    'dj_pagination',
-    'django_filters',
-    'widget_tweaks',
-    'django_extensions',
-    'drf_yasg',
-    'request',
-    'daas_app',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "rest_framework",
+    "rest_framework.authtoken",
+    "dj_pagination",
+    "django_filters",
+    "widget_tweaks",
+    "django_extensions",
+    "drf_yasg",
+    "request",
+    "daas_app",
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'request.middleware.RequestMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'dj_pagination.middleware.PaginationMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "request.middleware.RequestMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "dj_pagination.middleware.PaginationMiddleware",
 ]
 
-ROOT_URLCONF = 'daas.urls'
+ROOT_URLCONF = "daas.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, 'templates')],
-        'APP_DIRS': False,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
-                'daas_app.context_processors.sample_count_context',
-                'daas_app.context_processors.release_number',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [os.path.join(BASE_DIR, "templates")],
+        "APP_DIRS": False,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "daas_app.context_processors.sample_count_context",
+                "daas_app.context_processors.release_number",
             ],
-            'loaders': {
-                'django.template.loaders.filesystem.Loader',
-                'django.template.loaders.app_directories.Loader',
+            "loaders": {
+                "django.template.loaders.filesystem.Loader",
+                "django.template.loaders.app_directories.Loader",
                 # 'django.template.loaders.eggs.Loader',
-            }
+            },
         },
     },
 ]
 
-WSGI_APPLICATION = 'daas.wsgi.application'
+WSGI_APPLICATION = "daas.wsgi.application"
 
 
 # Database
 # https://docs.djangoproject.com/en/2.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'daas',
-        'USER': 'daas',
-        'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
-        'HOST': 'db',
-        'PORT': '5432',
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": "daas",
+        "USER": "daas",
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD"),
+        "HOST": "db",
+        "PORT": "5432",
     },
 }
 
@@ -111,15 +111,16 @@ DATABASES = {
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "%s:%s@%s:%s/1" % (
-            os.environ.get('REDIS_PROTOCOL', 'rediss://'),
-            os.environ.get('REDIS_PASSWORD', ''),
-            os.environ.get('REDIS_HOST', 'redis'),
-            os.environ.get('REDIS_PORT', '6379')
+        "LOCATION": "%s:%s@%s:%s/1"
+        % (
+            os.environ.get("REDIS_PROTOCOL", "rediss://"),
+            os.environ.get("REDIS_PASSWORD", ""),
+            os.environ.get("REDIS_HOST", "redis"),
+            os.environ.get("REDIS_PORT", "6379"),
         ),
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
-        }
+        },
     }
 }
 
@@ -128,16 +129,16 @@ CACHES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -145,9 +146,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/2.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -159,18 +160,18 @@ TEMPLATE_DEBUG = DEBUG
 
 
 MIDDLEWARE_CLASSES = (
-    'django.middleware.common.CommonMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
+    "django.middleware.common.CommonMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
 )
 
 
 # Login settings
-LOGIN_URL = '/accounts/login/'
-LOGIN_REDIRECT_URL = 'index_redirect'
-LOGOUT_REDIRECT_URL = 'index_redirect'
+LOGIN_URL = "/accounts/login/"
+LOGIN_REDIRECT_URL = "index_redirect"
+LOGOUT_REDIRECT_URL = "index_redirect"
 
 # Security measures
 CSRF_COOKIE_SECURE = PRODUCTION
@@ -180,42 +181,41 @@ SESSION_COOKIE_SECURE = PRODUCTION
 # Rest framework settings
 if PRODUCTION and REQUIRE_TOKEN_FOR_API:
     REST_FRAMEWORK = {
-        'DEFAULT_AUTHENTICATION_CLASSES': (
-            'rest_framework.authentication.TokenAuthentication',
+        "DEFAULT_AUTHENTICATION_CLASSES": (
+            "rest_framework.authentication.TokenAuthentication",
         ),
-        'DEFAULT_PERMISSION_CLASSES': (
-            'rest_framework.permissions.IsAuthenticated', )
+        "DEFAULT_PERMISSION_CLASSES": ("rest_framework.permissions.IsAuthenticated",),
     }
 
 
 # Static files (CSS, JavaScript, Images)
-STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
+STATIC_URL = "/static/"
+STATIC_ROOT = os.path.join(BASE_DIR, "static")
 
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'level_prefix': {
-            'format': '%(levelname)s: %(message)s',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "level_prefix": {
+            "format": "%(levelname)s: %(message)s",
         },
     },
-    'handlers': {
-        'console': {
-            'class': 'logging.StreamHandler',
-            'formatter': 'level_prefix',
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "level_prefix",
         },
     },
-    'root': {
-        'handlers': ['console'],
-        'level': 'DEBUG',
+    "root": {
+        "handlers": ["console"],
+        "level": "DEBUG",
     },
-    'loggers': {
-        'django': {
-            'handlers': ['console'],
-            'level': 'DEBUG',
-            'propagate': False,
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "DEBUG",
+            "propagate": False,
         },
     },
 }
@@ -226,23 +226,19 @@ TEST_INSTANCE_PORT = 4567
 
 # DRF-YASG
 SWAGGER_SETTINGS = {
-    'SECURITY_DEFINITIONS': {
-        'Token': {
-            'type': 'apiKey',
-            'name': 'Authorization',
-            'in': 'header'
-        }
+    "SECURITY_DEFINITIONS": {
+        "Token": {"type": "apiKey", "name": "Authorization", "in": "header"}
     },
 }
 
 # MongoDB settings for GridFS storage
-MONGO_HOST = os.environ.get('MONGO_HOST', 'mongo')
-MONGO_PORT = int(os.environ.get('MONGO_PORT', 27017))
-MONGO_DB = os.environ.get('MONGO_DB', 'daas_files')
-MONGO_URI = os.environ.get('MONGO_URI', '')
-MONGO_USER = os.environ.get('MONGO_USER', '')
-MONGO_PASSWORD = os.environ.get('MONGO_PASSWORD', '')
-MONGO_AUTH_SOURCE = os.environ.get('MONGO_AUTH_SOURCE', 'admin')
+MONGO_HOST = os.environ.get("MONGO_HOST", "mongo")
+MONGO_PORT = int(os.environ.get("MONGO_PORT", 27017))
+MONGO_DB = os.environ.get("MONGO_DB", "daas_files")
+MONGO_URI = os.environ.get("MONGO_URI", "")
+MONGO_USER = os.environ.get("MONGO_USER", "")
+MONGO_PASSWORD = os.environ.get("MONGO_PASSWORD", "")
+MONGO_AUTH_SOURCE = os.environ.get("MONGO_AUTH_SOURCE", "admin")
 
 CSRF_TRUSTED_ORIGINS = [
     "https://daas-dev",
@@ -250,15 +246,15 @@ CSRF_TRUSTED_ORIGINS = [
     "https://daas-dev.lab",
     "http://daas-dev.lab",
     "https://daas.codexgigassys.com",
-    "http://daas.codexgigassys.com"
+    "http://daas.codexgigassys.com",
 ]
 
 # Set default values for non-testing mode.
 TESTING = False
 DECOMPILER_TIMEOUT_MULTIPLIER = 1
 # Override values in testing mode:
-if sys.argv[1] == 'test':  # Testing mode
+if sys.argv[1] == "test":  # Testing mode
     try:
         from .settings_testing import TESTING
     except ImportError:
-        logging.warning('Testing settings not found.')
+        logging.warning("Testing settings not found.")

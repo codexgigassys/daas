@@ -8,8 +8,8 @@ from ..models import Task
 
 
 @login_required
-@permission_required('cancel_job_permission')
+@permission_required("cancel_job_permission")
 def cancel_job_view(request: HttpRequest, pk: int) -> HttpResponseRedirect:
     task = get_object_or_404(Task, pk=pk)
     task.cancel()
-    return HttpResponseRedirect(reverse_lazy('index'))
+    return HttpResponseRedirect(reverse_lazy("index"))

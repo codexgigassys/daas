@@ -7,18 +7,22 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('daas_app', '0001_initial'),
+        ("daas_app", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='result',
-            name='sample',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='daas_app.Sample'),
+            model_name="result",
+            name="sample",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="daas_app.Sample"
+            ),
         ),
         migrations.AlterField(
-            model_name='task',
-            name='sample',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='daas_app.Sample'),
+            model_name="task",
+            name="sample",
+            field=models.ForeignKey(
+                on_delete=django.db.models.deletion.CASCADE, to="daas_app.Sample"
+            ),
         ),
     ]

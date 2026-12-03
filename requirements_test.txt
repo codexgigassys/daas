@@ -1,2 +1,2 @@
 coverage
-pycodestyle
+black==26.5.1
